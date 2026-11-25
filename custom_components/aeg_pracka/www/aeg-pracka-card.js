@@ -205,7 +205,8 @@ class AegPrackaCard extends HTMLElement {
     const temp = this._fmt("sensor.teplota");
     const spin = this._fmt("sensor.odstredovanie");
     const load = this._fmt("sensor.napln");
-    const overload = this._st("sensor.prosense")?.state === "overload";
+    const prosense = this._st("sensor.prosense")?.state;
+    const overload = prosense === "overload";
     const doorOpen = this._st("binary_sensor.dvierka")?.state === "on";
     const locked = this._st("binary_sensor.zamok_dvierok")?.state === "off";
     const online = this._st("binary_sensor.pripojenie")?.state !== "off";
@@ -222,6 +223,7 @@ class AegPrackaCard extends HTMLElement {
     if (temp) chips.push(["mdi:thermometer-water", t.temp, temp]);
     if (spin) chips.push(["mdi:rotate-right", t.spin, spin]);
     if (load) chips.push(["mdi:weight-kilogram", t.load, load]);
+    else if (active && ["weighing", "measured"].includes(prosense)) chips.push(["mdi:scale", t.load, this._fmt("sensor.prosense")]);
 
     const buttons = [];
     if (state === "running") {

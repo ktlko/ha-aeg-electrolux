@@ -83,6 +83,17 @@ def _load_kg(w: Washer) -> float | None:
 
 # fcOptisenseLoadWeight / measuredLoadWeight status codes, as decoded by the AEG app (enum dui).
 PROSENSE_STATES = {65532: "weighing", 65533: "overload", 65408: "available", 65535: "none"}
+# After weighing the washer reports 0xFF80 + n (seen: 65411, 65412). The AEG app has no
+# name for these; n is exposed as the ProSense load level attribute.
+PROSENSE_BASE = 65408
+PROSENSE_LEVEL_MAX = 65531
+
+
+def _prosense_level(w: Washer) -> int | None:
+    code = w.get("fcOptisenseLoadWeight")
+    if isinstance(code, int) and not isinstance(code, bool) and PROSENSE_BASE < code <= PROSENSE_LEVEL_MAX:
+        return code - PROSENSE_BASE
+    return None
 
 
 def _prosense(w: Washer) -> str | None:
@@ -92,7 +103,11 @@ def _prosense(w: Washer) -> str | None:
             return PROSENSE_STATES[code]
     code = w.get("fcOptisenseLoadWeight")
     if isinstance(code, int) and not isinstance(code, bool):
-        return PROSENSE_STATES.get(code, "measured" if _load_kg(w) is not None else "none")
+        if code in PROSENSE_STATES:
+            return PROSENSE_STATES[code]
+        if _prosense_level(w) is not None or _load_kg(w) is not None:
+            return "measured"
+        return "none"
     return None
 
 
@@ -188,7 +203,7 @@ SENSORS: tuple[AegSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=["weighing", "overload", "available", "measured", "none"],
         value_fn=_prosense,
-        attrs_fn=lambda w: {"raw": w.get("fcOptisenseLoadWeight")},
+        attrs_fn=lambda w: {"raw": w.get("fcOptisenseLoadWeight"), "level": _prosense_level(w)},
     ),
     AegSensorDescription(
         key="tvrdost_vody",
