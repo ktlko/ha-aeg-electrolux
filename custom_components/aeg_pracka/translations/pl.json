@@ -161,6 +161,9 @@
       "napln": {
         "name": "Wsad"
       },
+      "max_napln": {
+        "name": "Maks. wsad programu"
+      },
       "tvrdost_vody": {
         "name": "Twardość wody"
       },

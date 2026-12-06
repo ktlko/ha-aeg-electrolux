@@ -161,6 +161,9 @@
       "napln": {
         "name": "Carga"
       },
+      "max_napln": {
+        "name": "Carga máx. del programa"
+      },
       "tvrdost_vody": {
         "name": "Dureza del agua"
       },

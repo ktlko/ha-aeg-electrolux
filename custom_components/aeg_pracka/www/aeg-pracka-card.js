@@ -204,7 +204,8 @@ class AegPrackaCard extends HTMLElement {
     const endAt = this._fmtTime(this._st("sensor.koniec")?.state);
     const temp = this._fmt("sensor.teplota");
     const spin = this._fmt("sensor.odstredovanie");
-    const load = this._fmt("sensor.napln");
+    const loadRaw = this._fmt("sensor.napln");
+    const load = loadRaw && this._st("sensor.napln")?.attributes?.source === "prosense_estimate" ? `≈ ${loadRaw}` : loadRaw;
     const prosense = this._st("sensor.prosense")?.state;
     const overload = prosense === "overload";
     const doorOpen = this._st("binary_sensor.dvierka")?.state === "on";

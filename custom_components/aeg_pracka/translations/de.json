@@ -161,6 +161,9 @@
       "napln": {
         "name": "Beladung"
       },
+      "max_napln": {
+        "name": "Max. Beladung (Programm)"
+      },
       "tvrdost_vody": {
         "name": "Wasserhärte"
       },

@@ -161,6 +161,9 @@
       "napln": {
         "name": "Náplň"
       },
+      "max_napln": {
+        "name": "Max. náplň programu"
+      },
       "tvrdost_vody": {
         "name": "Tvrdost vody"
       },

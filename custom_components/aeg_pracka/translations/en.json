@@ -301,6 +301,9 @@
       "napln": {
         "name": "Load"
       },
+      "max_napln": {
+        "name": "Programme max load"
+      },
       "tvrdost_vody": {
         "name": "Water hardness"
       },

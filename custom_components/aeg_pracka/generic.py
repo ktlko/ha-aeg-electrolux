@@ -22,6 +22,7 @@ CURATED = {
     "alerts", "totalCycleCounter", "applianceTotalWorkingTime", "connectivityState",
     "userSelections/programUID", "userSelections/analogTemperature", "userSelections/analogSpinSpeed",
     "networkInterface/linkQualityIndicator", "waterHardness", "measuredLoadWeight", "fcOptisenseLoadWeight",
+    "washingNominalLoadWeight",
 }
 # Extra curated properties of ovens / steam ovens (read-only views; writable ones stay generic too).
 CURATED_COOK = {"displayTemperatureC", "targetTemperatureC", "runningTime", "displayFoodProbeTemperatureC"}

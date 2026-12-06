@@ -14,7 +14,7 @@ A clean, translated integration for **AEG and Electrolux appliances** – washin
 ## Features
 
 - **status** (ready, washing, paused, delayed start, finished, off, fault), **programme**, **phase**
-- **time remaining**, **ends at**, **progress %**, temperature, spin speed, measured load
+- **time remaining**, **ends at**, **progress %**, temperature, spin speed, load in kg (weighed, or estimated from the ProSense level), programme max load
 - door, door lock, washing, finished, connection
 - **buttons**: start, pause, resume, stop, on, off
 - **selects**: programme, temperature, spin speed – options come from your washer

@@ -69,24 +69,37 @@ def _total_hours(w: Washer) -> float | None:
     return round(seconds / 3600) if isinstance(seconds, (int, float)) else None
 
 
-def _load_kg(w: Washer) -> float | None:
-    """Measured load in kg (grams like washingNominalLoadWeight).
+def _grams_kg(value: Any, digits: int) -> float | None:
+    """Grams -> kg; 0 and codes from 65000 up (0xFFxx status values) are not weights."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < 65000:
+        return round(value / 1000, digits)
+    return None
 
-    Values from 65408 up are status codes, not weights (see PROSENSE_STATES), so they are ignored.
+
+def _measured_kg(w: Washer) -> float | None:
+    """Weighed load in kg (grams like washingNominalLoadWeight).
+
+    The AEG app shows a weight only from measuredLoadWeight, and only when the washer lists
+    that capability; washers without it always report 65535 here.
     fcOptisenseLoadWeight is never a weight – the AEG app treats it as a status code only.
     """
-    grams = w.get("measuredLoadWeight")
-    if isinstance(grams, (int, float)) and not isinstance(grams, bool) and 0 < grams < 65000:
-        return round(grams / 1000, 2)
-    return None
+    return _grams_kg(w.get("measuredLoadWeight"), 2)
+
+
+def _nominal_kg(w: Washer) -> float | None:
+    """Maximum load of the selected programme in kg (what the AEG app shows as "Load: max")."""
+    return _grams_kg(w.get("washingNominalLoadWeight"), 1)
 
 
 # fcOptisenseLoadWeight / measuredLoadWeight status codes, as decoded by the AEG app (enum dui).
 PROSENSE_STATES = {65532: "weighing", 65533: "overload", 65408: "available", 65535: "none"}
-# After weighing the washer reports 0xFF80 + n (seen: 65411, 65412). The AEG app has no
+# After weighing the washer reports 0xFF80 + n (seen n = 1..4). The AEG app has no
 # name for these; n is exposed as the ProSense load level attribute.
 PROSENSE_BASE = 65408
 PROSENSE_LEVEL_MAX = 65531
+# Levels 1..4 are read as quarters of the programme's maximum load. The AEG app does not
+# document this scale, so the resulting kg value is an estimate.
+PROSENSE_LEVELS = 4
 
 
 def _prosense_level(w: Washer) -> int | None:
@@ -94,6 +107,39 @@ def _prosense_level(w: Washer) -> int | None:
     if isinstance(code, int) and not isinstance(code, bool) and PROSENSE_BASE < code <= PROSENSE_LEVEL_MAX:
         return code - PROSENSE_BASE
     return None
+
+
+def _estimate_kg(w: Washer) -> float | None:
+    """ProSense level x programme maximum / 4, e.g. level 3 of an 8 kg programme -> 6.0 kg."""
+    level = _prosense_level(w)
+    nominal = _nominal_kg(w)
+    if level is None or nominal is None or not 1 <= level <= PROSENSE_LEVELS:
+        return None
+    return round(nominal * level / PROSENSE_LEVELS, 1)
+
+
+def _new_cycle(w: Washer) -> bool:
+    """A new wash started and has not been weighed yet."""
+    return (
+        w.state_key == "running"
+        and w.get("fcOptisenseLoadWeight") in (65408, 65532)
+        and (w.progress or 0) < 50
+    )
+
+
+def _load(w: Washer) -> tuple[float | None, str | None]:
+    """Load in kg and its source; the last value stays shown after the wash ends."""
+    if (kg := _measured_kg(w)) is not None:
+        w.extra["load"] = (kg, "measured")
+    elif (kg := _estimate_kg(w)) is not None:
+        w.extra["load"] = (kg, "prosense_estimate")
+    elif _new_cycle(w):
+        w.extra.pop("load", None)
+    return w.extra.get("load", (None, None))
+
+
+def _load_kg(w: Washer) -> float | None:
+    return _load(w)[0]
 
 
 def _prosense(w: Washer) -> str | None:
@@ -105,7 +151,7 @@ def _prosense(w: Washer) -> str | None:
     if isinstance(code, int) and not isinstance(code, bool):
         if code in PROSENSE_STATES:
             return PROSENSE_STATES[code]
-        if _prosense_level(w) is not None or _load_kg(w) is not None:
+        if _prosense_level(w) is not None or _measured_kg(w) is not None:
             return "measured"
         return "none"
     return None
@@ -192,9 +238,20 @@ SENSORS: tuple[AegSensorDescription, ...] = (
         suggested_display_precision=1,
         value_fn=_load_kg,
         attrs_fn=lambda w: {
+            "source": _load(w)[1],
+            "prosense_level": _prosense_level(w),
+            "nominal_load_kg": _nominal_kg(w),
             "measured_raw": w.get("measuredLoadWeight"),
-            "nominal_load_kg": (n / 1000 if isinstance(n := w.get("washingNominalLoadWeight"), (int, float)) and n else None),
         },
+    ),
+    AegSensorDescription(
+        key="max_napln",
+        exists_fn=lambda w: w.has("washingNominalLoadWeight"),
+        icon="mdi:weight-kilogram",
+        device_class=SensorDeviceClass.WEIGHT,
+        native_unit_of_measurement=UnitOfMass.KILOGRAMS,
+        suggested_display_precision=1,
+        value_fn=_nominal_kg,
     ),
     AegSensorDescription(
         key="prosense",
