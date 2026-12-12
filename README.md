@@ -57,8 +57,9 @@ it helps a lot.
 
 *Generated* entities are built from the capabilities the appliance reports (type, access, allowed values, ranges):
 read-only values become sensors and binary sensors, writable ones become selects, numbers and switches, and commands
-become buttons. On washers, dryers and dishwashers these extra settings start **disabled** – enable the ones you need
-on the device page.
+become buttons. On washers, dryers and dishwashers every known property gets a translated name (English and Slovak) and starts
+**enabled**, including values the appliance only reports in its state (dosing, saved programmes, maintenance, software
+versions). Properties the integration does not know yet start **disabled** with an English name.
 
 ## Requirements
 

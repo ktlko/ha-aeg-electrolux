@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -40,13 +41,19 @@ class AegPrackaEntity(CoordinatorEntity[AegPrackaCoordinator]):
 
 
 class GeneratedEntity(AegPrackaEntity):
-    """Entity created from an appliance capability (name in English, not translated)."""
+    """Entity created from an appliance capability (translated when the property is known)."""
 
     def __init__(self, coordinator: AegPrackaCoordinator, appliance_id: str, spec) -> None:
         key = "g_" + spec.path.replace("/", "_").lower() + (f"_{spec.command.lower()}" if spec.command else "")
         super().__init__(coordinator, appliance_id, key)
+        self.spec = spec
+        if spec.field is not None:
+            self._attr_translation_key = spec.field.key
+            self._attr_icon = spec.field.icon
+            if spec.field.category:
+                self._attr_entity_category = EntityCategory(spec.field.category)
+            return
         self._attr_translation_key = None
         self._attr_name = spec.name
-        self.spec = spec
         # Keep laundry/dish care devices tidy: their extra settings start disabled.
         self._attr_entity_registry_enabled_default = not coordinator.washers[appliance_id].is_care

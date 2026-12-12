@@ -105,13 +105,22 @@ class GeneratedSelect(GeneratedEntity, SelectEntity):
         for v in spec.options:
             name = generic.label(spec.path, v)
             self._map[name if name not in self._map else f"{name} ({v.lower()})"] = v
-        self._attr_options = list(self._map)
+
+    @property
+    def options(self) -> list[str]:
+        # The appliance may report a value it does not offer (e.g. TIME_MANAGER_LEV_4).
+        current = self.current_option
+        return [*self._map, current] if current and current not in self._map else list(self._map)
 
     @property
     def current_option(self) -> str | None:
         value = self.washer.get(self.spec.path)
-        return next((k for k, v in self._map.items() if v == value), None)
+        if (name := next((k for k, v in self._map.items() if v == value), None)) is not None:
+            return name
+        return state_key(value) if self.spec.field else None
 
     async def async_select_option(self, option: str) -> None:
+        if option not in self._map:
+            return  # the reported, not offered value is already set
         w = self.washer
         await self.coordinator.async_send(self._appliance_id, generic.command(w, self.spec.path, self._map[option]))

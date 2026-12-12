@@ -23,11 +23,12 @@ from .const import (
     APPLIANCE_STATES,
     CYCLE_PHASES,
     COOK_TYPES,
+    HIDDEN_PROGRAMS,
     RUNNING_STATES,
     state_key,
 )
 from .coordinator import Washer
-from . import generic
+from . import generic, laundry
 from .entity import AegPrackaEntity, GeneratedEntity
 
 
@@ -333,7 +334,10 @@ async def async_setup_entry(
     for appliance_id, w in coordinator.washers.items():
         entities += [AegSensor(coordinator, appliance_id, d) for d in SENSORS if d.exists_fn(w)]
         entities += [AegSensor(coordinator, appliance_id, d) for d in COOK_SENSORS if w.type in COOK_TYPES and d.exists_fn(w)]
-        entities += [GeneratedSensor(coordinator, appliance_id, s) for s in generic.specs(w) if s.platform == "sensor"]
+        entities += [
+            (LaundrySensor if s.field else GeneratedSensor)(coordinator, appliance_id, s)
+            for s in generic.specs(w) if s.platform == "sensor"
+        ]
     async_add_entities(entities)
 
 
@@ -445,3 +449,57 @@ class GeneratedSensor(GeneratedEntity, SensorEntity):
         if self.spec.unit == "s" and value < 0:
             return None
         return value
+
+
+class LaundrySensor(GeneratedEntity, SensorEntity):
+    """Known laundry property, see laundry.FIELDS."""
+
+    def __init__(self, coordinator, appliance_id: str, spec) -> None:
+        super().__init__(coordinator, appliance_id, spec)
+        if spec.kind in ("enum", "memory"):
+            self._attr_device_class = SensorDeviceClass.ENUM
+        elif spec.kind in ("seconds", "total_seconds", "offset"):
+            self._attr_device_class = SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.HOURS
+            self._attr_suggested_display_precision = 0 if spec.kind == "total_seconds" else 1
+        if spec.kind in ("counter", "total_seconds"):
+            self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    @property
+    def options(self) -> list[str] | None:
+        if self.spec.kind not in ("enum", "memory"):
+            return None
+        keys = [v.lower() for v in self.spec.options]
+        # Values the appliance reports without describing them.
+        if (current := self.native_value) and current not in keys:
+            keys.append(current)
+        return keys
+
+    @property
+    def native_value(self) -> Any:
+        value = self.washer.get(self.spec.path)
+        kind = self.spec.kind
+        if kind == "memory":
+            uid = value.get("programUID") if isinstance(value, dict) else None
+            return "empty" if uid in HIDDEN_PROGRAMS else state_key(uid)
+        if kind == "enum":
+            return state_key(value)
+        if kind == "text":
+            return str(value) if value not in (None, "") else None
+        if kind == "step":
+            last = str(value).rpartition("_")[2]
+            return int(last) if last.isdigit() else None
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        if kind in ("seconds", "total_seconds", "offset"):
+            return round(value / 3600, 1) if value >= 0 or kind == "offset" else None
+        if kind == "code" and value == 255:
+            return None
+        return value
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        value = self.washer.get(self.spec.path)
+        if self.spec.kind != "memory" or not isinstance(value, dict):
+            return None
+        return {laundry.normalize(k): v for k, v in value.items()}

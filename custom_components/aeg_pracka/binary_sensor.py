@@ -17,7 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import AegPrackaConfigEntry
 from .const import RUNNING_STATES
 from .coordinator import Washer
-from . import generic
+from . import generic, laundry
 from .entity import AegPrackaEntity, GeneratedEntity
 
 
@@ -102,9 +102,21 @@ class AegBinarySensor(AegPrackaEntity, BinarySensorEntity):
 class GeneratedBinarySensor(GeneratedEntity, BinarySensorEntity):
     """Read-only on/off capability."""
 
+    def __init__(self, coordinator, appliance_id: str, spec) -> None:
+        super().__init__(coordinator, appliance_id, spec)
+        self._maintenance = spec.kind == "maintenance"
+        if self._maintenance:
+            self._attr_device_class = BinarySensorDeviceClass.PROBLEM
+            self._attr_translation_placeholders = {"number": laundry.MAINTENANCE.match(spec.path)[1]}
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        return {"threshold": self.washer.get(f"{self.spec.path}/threshold")} if self._maintenance else None
+
     @property
     def is_on(self) -> bool | None:
-        value = self.washer.get(self.spec.path)
+        # "occured" is the spelling used by the API.
+        value = self.washer.get(f"{self.spec.path}/occured" if self._maintenance else self.spec.path)
         if isinstance(value, bool):
             return value
         if isinstance(value, str):

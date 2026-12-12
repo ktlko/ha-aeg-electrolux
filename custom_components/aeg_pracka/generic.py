@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 from typing import Any
 
+from . import laundry
 from .const import COOK_TYPES
 from .coordinator import Washer
 
@@ -58,6 +59,7 @@ class Spec:
     step: float | None = None
     unit: str | None = None
     command: str | None = None  # button: value written to the property
+    field: laundry.Field | None = None  # known laundry property: translated and enabled by default
 
 
 def humanize(path: str) -> str:
@@ -84,15 +86,45 @@ def _unit(path: str) -> str | None:
     return None
 
 
+def _laundry_paths(w: Washer) -> list[str]:
+    """Known laundry properties: described, reported, or registered earlier.
+
+    The cloud does not list the same capabilities every time, so one source is not enough.
+    """
+    paths = dict.fromkeys(w.details.capabilities if w.details else ())
+    for key, value in w.reported.items():
+        paths[key] = None
+        if isinstance(value, dict):
+            for sub, item in value.items():
+                path = f"{key}/{sub}"
+                # Maintenance items without a limit are unused slots.
+                if laundry.MAINTENANCE.match(path) and not (isinstance(item, dict) and item.get("threshold")):
+                    continue
+                paths[path] = None
+    paths.update(dict.fromkeys(w.extra.get("known_paths", ())))
+    return [p for p in paths if laundry.field(p)]
+
+
+def _laundry_spec(w: Washer, path: str) -> Spec:
+    field = laundry.field(path)
+    cap = w.capability(path) or {}
+    return Spec(
+        path, field.platform, humanize(path), field.kind,
+        options=tuple(w.capability_values(path)) if field.kind == "enum" else (),
+        minimum=float(cap.get("min", 0)), maximum=float(cap.get("max", 86400)), step=float(cap.get("step") or 3600),
+        field=field,
+    )
+
+
 def specs(w: Washer) -> list[Spec]:
     """Every entity that can be generated for this appliance."""
+    out: list[Spec] = [_laundry_spec(w, path) for path in _laundry_paths(w)] if w.is_care else []
     if w.details is None:
-        return []
-    out: list[Spec] = []
+        return out
     for path, cap in w.details.capabilities.items():
         if not isinstance(cap, dict) or "type" not in cap:
             continue
-        if path in CURATED or IGNORED.search(path):
+        if path in CURATED or IGNORED.search(path) or (w.is_care and laundry.field(path)):
             continue
         if w.type in COOK_TYPES and path in CURATED_COOK:
             continue

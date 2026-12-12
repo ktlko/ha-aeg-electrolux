@@ -222,6 +222,295 @@
           "measured": "Odvážené",
           "none": "Nedostupné"
         }
+      },
+      "podfaza": {
+        "name": "Podfáza",
+        "state": {
+          "add_garment": "Možno pridať bielizeň",
+          "not_available": "Neuvedená",
+          "rinse": "Plákanie",
+          "rinse_hold": "Stojí s vodou v bubne",
+          "soaking": "Namáčanie",
+          "wash": "Pranie"
+        }
+      },
+      "odlozeny_start": {
+        "name": "Odložený štart"
+      },
+      "najskor_hotove": {
+        "name": "Najskoršie možné dokončenie"
+      },
+      "cislo_pamate": {
+        "name": "Číslo použitej pamäte"
+      },
+      "pamat_1": {
+        "name": "Uložený program 1",
+        "state": {
+          "baby_pr_baby_wm_wd": "Detské",
+          "bedlinen_xl_pr_bedlinenxl": "Posteľná bielizeň XL",
+          "blanket_pr_duvet": "Periny",
+          "blanket_pr_pillows": "Vankúše",
+          "cotton_pr_cottons": "Bavlna",
+          "cotton_pr_eco40-60": "Eco 40-60",
+          "delicate_pr_curtains": "Záclony",
+          "delicate_pr_delicates": "Jemná bielizeň",
+          "denim_pr_denim": "Džínsy",
+          "drum_clean_pr_machineclean": "Čistenie bubna",
+          "express_pr_businessshirt": "Košele",
+          "express_pr_powerclean59min": "PowerClean 59 min",
+          "linen_pr_linen_wm_wd": "Ľan",
+          "mini_pr_silk": "Hodváb",
+          "one_item_fast_pr_1itemfast": "1 kus rýchlo",
+          "pet_hair_pr_pethair": "Zvieracie chlpy",
+          "quick_20_min_pr_20min3kg": "20 min 3 kg",
+          "sanitise60_pr_antiallergyvapour": "Antialergia para",
+          "sanitise60_pr_hygiene": "Hygiena 60",
+          "shoes_pr_runningshoes": "Bežecké topánky",
+          "soccer_rugby_soccer_rugby": "Futbal / rugby",
+          "softener_pr_rinse": "Plákanie",
+          "spin_pr_drain_spin": "Odčerpanie / odstredenie",
+          "sportwear_pr_sportwear_wx": "Športové oblečenie",
+          "sport_jackets_pr_down_jacket": "Páperové bundy",
+          "sport_jackets_pr_outdoor": "Outdoor",
+          "sport_jackets_pr_skiing": "Lyžiarske oblečenie",
+          "steam_dewrinkler_pr_steamcashmere": "Para kašmír",
+          "steam_refresh_pr_steam": "Osvieženie parou",
+          "synthetic_pr_easyiron": "Ľahké žehlenie",
+          "synthetic_pr_synthetics": "Syntetika",
+          "towels_pr_towels_base": "Uteráky",
+          "training_gear_pr_dailytraining": "Denný tréning",
+          "wool_pr_wool": "Vlna",
+          "empty": "Prázdne"
+        }
+      },
+      "pamat_2": {
+        "name": "Uložený program 2",
+        "state": {
+          "baby_pr_baby_wm_wd": "Detské",
+          "bedlinen_xl_pr_bedlinenxl": "Posteľná bielizeň XL",
+          "blanket_pr_duvet": "Periny",
+          "blanket_pr_pillows": "Vankúše",
+          "cotton_pr_cottons": "Bavlna",
+          "cotton_pr_eco40-60": "Eco 40-60",
+          "delicate_pr_curtains": "Záclony",
+          "delicate_pr_delicates": "Jemná bielizeň",
+          "denim_pr_denim": "Džínsy",
+          "drum_clean_pr_machineclean": "Čistenie bubna",
+          "express_pr_businessshirt": "Košele",
+          "express_pr_powerclean59min": "PowerClean 59 min",
+          "linen_pr_linen_wm_wd": "Ľan",
+          "mini_pr_silk": "Hodváb",
+          "one_item_fast_pr_1itemfast": "1 kus rýchlo",
+          "pet_hair_pr_pethair": "Zvieracie chlpy",
+          "quick_20_min_pr_20min3kg": "20 min 3 kg",
+          "sanitise60_pr_antiallergyvapour": "Antialergia para",
+          "sanitise60_pr_hygiene": "Hygiena 60",
+          "shoes_pr_runningshoes": "Bežecké topánky",
+          "soccer_rugby_soccer_rugby": "Futbal / rugby",
+          "softener_pr_rinse": "Plákanie",
+          "spin_pr_drain_spin": "Odčerpanie / odstredenie",
+          "sportwear_pr_sportwear_wx": "Športové oblečenie",
+          "sport_jackets_pr_down_jacket": "Páperové bundy",
+          "sport_jackets_pr_outdoor": "Outdoor",
+          "sport_jackets_pr_skiing": "Lyžiarske oblečenie",
+          "steam_dewrinkler_pr_steamcashmere": "Para kašmír",
+          "steam_refresh_pr_steam": "Osvieženie parou",
+          "synthetic_pr_easyiron": "Ľahké žehlenie",
+          "synthetic_pr_synthetics": "Syntetika",
+          "towels_pr_towels_base": "Uteráky",
+          "training_gear_pr_dailytraining": "Denný tréning",
+          "wool_pr_wool": "Vlna",
+          "empty": "Prázdne"
+        }
+      },
+      "pamat_3": {
+        "name": "Uložený program 3",
+        "state": {
+          "baby_pr_baby_wm_wd": "Detské",
+          "bedlinen_xl_pr_bedlinenxl": "Posteľná bielizeň XL",
+          "blanket_pr_duvet": "Periny",
+          "blanket_pr_pillows": "Vankúše",
+          "cotton_pr_cottons": "Bavlna",
+          "cotton_pr_eco40-60": "Eco 40-60",
+          "delicate_pr_curtains": "Záclony",
+          "delicate_pr_delicates": "Jemná bielizeň",
+          "denim_pr_denim": "Džínsy",
+          "drum_clean_pr_machineclean": "Čistenie bubna",
+          "express_pr_businessshirt": "Košele",
+          "express_pr_powerclean59min": "PowerClean 59 min",
+          "linen_pr_linen_wm_wd": "Ľan",
+          "mini_pr_silk": "Hodváb",
+          "one_item_fast_pr_1itemfast": "1 kus rýchlo",
+          "pet_hair_pr_pethair": "Zvieracie chlpy",
+          "quick_20_min_pr_20min3kg": "20 min 3 kg",
+          "sanitise60_pr_antiallergyvapour": "Antialergia para",
+          "sanitise60_pr_hygiene": "Hygiena 60",
+          "shoes_pr_runningshoes": "Bežecké topánky",
+          "soccer_rugby_soccer_rugby": "Futbal / rugby",
+          "softener_pr_rinse": "Plákanie",
+          "spin_pr_drain_spin": "Odčerpanie / odstredenie",
+          "sportwear_pr_sportwear_wx": "Športové oblečenie",
+          "sport_jackets_pr_down_jacket": "Páperové bundy",
+          "sport_jackets_pr_outdoor": "Outdoor",
+          "sport_jackets_pr_skiing": "Lyžiarske oblečenie",
+          "steam_dewrinkler_pr_steamcashmere": "Para kašmír",
+          "steam_refresh_pr_steam": "Osvieženie parou",
+          "synthetic_pr_easyiron": "Ľahké žehlenie",
+          "synthetic_pr_synthetics": "Syntetika",
+          "towels_pr_towels_base": "Uteráky",
+          "training_gear_pr_dailytraining": "Denný tréning",
+          "wool_pr_wool": "Vlna",
+          "empty": "Prázdne"
+        }
+      },
+      "spotreba_vody": {
+        "name": "Spotreba vody"
+      },
+      "eko_hodnotenie": {
+        "name": "Eko hodnotenie programu"
+      },
+      "davka_plna_a": {
+        "name": "Dávka pri plnej náplni (nádržka A)"
+      },
+      "davka_plna_b": {
+        "name": "Dávka pri plnej náplni (nádržka B)"
+      },
+      "nadavkovane_a": {
+        "name": "Nadávkovaný prostriedok (nádržka A)"
+      },
+      "nadavkovane_b": {
+        "name": "Nadávkovaný prostriedok (nádržka B)"
+      },
+      "nadavkovana_avivaz": {
+        "name": "Nadávkovaná aviváž (nádržka B)"
+      },
+      "pridavok_prostriedku": {
+        "name": "Prídavok pracieho prostriedku"
+      },
+      "pridavok_avivaze": {
+        "name": "Prídavok aviváže"
+      },
+      "davkovanie_a": {
+        "name": "Automatické dávkovanie (nádržka A)",
+        "state": {
+          "autodose_off": "Vypnuté",
+          "autodose_on": "Zapnuté",
+          "autodose_detergent": "Prací prostriedok",
+          "autodose_softener": "Aviváž"
+        }
+      },
+      "davkovanie_b": {
+        "name": "Automatické dávkovanie (nádržka B)",
+        "state": {
+          "autodose_off": "Vypnuté",
+          "autodose_on": "Zapnuté",
+          "autodose_detergent": "Prací prostriedok",
+          "autodose_softener": "Aviváž"
+        }
+      },
+      "nadrzka_a": {
+        "name": "Nastavenie nádržky A",
+        "state": {
+          "disabled": "Vypnutá",
+          "enabled": "Zapnutá",
+          "detergent": "Prací prostriedok",
+          "softener": "Aviváž"
+        }
+      },
+      "nadrzka_b": {
+        "name": "Nastavenie nádržky B",
+        "state": {
+          "disabled": "Vypnutá",
+          "enabled": "Zapnutá",
+          "detergent": "Prací prostriedok",
+          "softener": "Aviváž"
+        }
+      },
+      "standardna_davka_a": {
+        "name": "Štandardná dávka (nádržka A)"
+      },
+      "standardna_davka_b": {
+        "name": "Štandardná dávka (nádržka B)"
+      },
+      "standardna_davka_avivaze": {
+        "name": "Štandardná dávka aviváže (nádržka B)"
+      },
+      "zmakcovanie_vody": {
+        "name": "Zmäkčovanie vody",
+        "state": {
+          "off": "Vypnuté",
+          "wash_only": "Len pri praní",
+          "wash_and_rinse": "Pri praní aj plákaní"
+        }
+      },
+      "pocet_pracich_cyklov": {
+        "name": "Počet pracích cyklov"
+      },
+      "cas_prania": {
+        "name": "Celkový čas prania"
+      },
+      "jas_displeja": {
+        "name": "Jas displeja"
+      },
+      "jazyk": {
+        "name": "Jazyk práčky",
+        "state": {
+          "english": "Angličtina",
+          "slovak": "Slovenčina",
+          "czech": "Čeština",
+          "german": "Nemčina",
+          "polish": "Poľština",
+          "hungarian": "Maďarčina"
+        }
+      },
+      "predvolene_plakanie": {
+        "name": "Predvolené extra plákanie",
+        "state": {
+          "extra_rinse_off": "Vypnuté"
+        }
+      },
+      "aktualizacia": {
+        "name": "Aktualizácia softvéru",
+        "state": {
+          "idle": "Neprebieha",
+          "description_available": "Informácie dostupné",
+          "description_downloading": "Sťahujú sa informácie",
+          "description_ready": "Informácie pripravené",
+          "fw_downloading": "Sťahuje sa",
+          "fw_download_start": "Začína sťahovanie",
+          "fw_signature_check": "Overuje sa",
+          "fw_update_in_progress": "Inštaluje sa",
+          "ready_to_update": "Pripravená na inštaláciu",
+          "update_abort": "Prerušená",
+          "update_check": "Kontroluje sa",
+          "update_error": "Chyba",
+          "update_ok": "Dokončená",
+          "waitingforauthorization": "Čaká na povolenie"
+        }
+      },
+      "verzia_wifi": {
+        "name": "Verzia softvéru Wi-Fi"
+      },
+      "revizia_wifi": {
+        "name": "Revízia softvéru Wi-Fi"
+      },
+      "oznacenie_wifi": {
+        "name": "Označenie softvéru Wi-Fi"
+      },
+      "casove_pasmo": {
+        "name": "Časové pásmo"
+      },
+      "posun_casu": {
+        "name": "Posun času od UTC"
+      },
+      "verzia_panela": {
+        "name": "Verzia softvéru panela"
+      },
+      "verzia_dosky": {
+        "name": "Verzia softvéru hlavnej dosky"
+      },
+      "cpv": {
+        "name": "Kód CPV"
       }
     },
     "binary_sensor": {
@@ -239,6 +528,69 @@
       },
       "pripojenie": {
         "name": "Pripojenie"
+      },
+      "cakajuca_notifikacia": {
+        "name": "Čakajúca notifikácia"
+      },
+      "rezim_prania": {
+        "name": "Režim prania"
+      },
+      "rezim_susenia": {
+        "name": "Režim sušenia"
+      },
+      "rezim_pary": {
+        "name": "Režim pary"
+      },
+      "usporny_rezim": {
+        "name": "Úsporný režim"
+      },
+      "intenzivne_pranie": {
+        "name": "Intenzívne pranie"
+      },
+      "ultramix": {
+        "name": "UltraMix (premiešanie prostriedku)"
+      },
+      "lahke_zehlenie": {
+        "name": "Ľahké žehlenie"
+      },
+      "snimac_tc": {
+        "name": "Snímač TC"
+      },
+      "davkovanie_tmave": {
+        "name": "Dávkovanie: tmavá bielizeň"
+      },
+      "davkovanie_miesane": {
+        "name": "Dávkovanie: miešaná bielizeň"
+      },
+      "davkovanie_biele": {
+        "name": "Dávkovanie: biela bielizeň"
+      },
+      "dokoncit_hned": {
+        "name": "Dokončiť hneď"
+      },
+      "eko_starostlivost": {
+        "name": "Eko starostlivosť"
+      },
+      "profil_odstredovania": {
+        "name": "Profil odstreďovania"
+      },
+      "nadrzka_a_dochadza": {
+        "name": "Nádržka A dochádza"
+      },
+      "nadrzka_b_dochadza": {
+        "name": "Nádržka B dochádza"
+      },
+      "doladenie_davky": {
+        "name": "Ručné doladenie dávky"
+      },
+      "predvolene_soft_plus": {
+        "name": "Predvolený Soft Plus"
+      },
+      "wifi_stale_zapnuta": {
+        "name": "Wi-Fi stále zapnutá"
+      },
+      "udrzba": {
+        "name": "Údržba č. {number}"
       }
     },
     "button": {
@@ -329,11 +681,81 @@
           "1400_rpm": "1400 ot/min",
           "1600_rpm": "1600 ot/min"
         }
+      },
+      "extra_plakanie": {
+        "name": "Extra plákanie",
+        "state": {
+          "none": "Žiadne",
+          "plus_2_rinse": "2 plákania navyše"
+        }
+      },
+      "para": {
+        "name": "Para",
+        "state": {
+          "steam_off": "Bez pary",
+          "steam_min": "Málo",
+          "steam_med": "Stredne",
+          "steam_max": "Veľa"
+        }
+      },
+      "skratenie_casu": {
+        "name": "Skrátenie času",
+        "state": {
+          "normal": "Normálne",
+          "daily": "Denné",
+          "super_quick": "Veľmi rýchle",
+          "time_manager_lev_1": "Úroveň 1",
+          "time_manager_lev_2": "Úroveň 2",
+          "time_manager_lev_3": "Úroveň 3",
+          "time_manager_lev_4": "Úroveň 4",
+          "time_manager_lev_5": "Úroveň 5",
+          "time_manager_lev_6": "Úroveň 6",
+          "time_manager_lev_7": "Úroveň 7",
+          "time_manager_lev_8": "Úroveň 8",
+          "time_manager_hidden": "Nedostupné"
+        }
+      },
+      "zvuk_na_konci": {
+        "name": "Zvuk na konci prania",
+        "state": {
+          "no_sound": "Bez zvuku",
+          "short_sound": "Krátky",
+          "long_sound": "Dlhý"
+        }
       }
     },
     "number": {
       "rura_nastavit_teplotu": {
         "name": "Teplota rúry"
+      },
+      "odlozene_dokoncenie": {
+        "name": "Dokončiť o"
+      }
+    },
+    "switch": {
+      "predpieranie": {
+        "name": "Predpieranie"
+      },
+      "skvrny": {
+        "name": "Škvrny"
+      },
+      "kapsula": {
+        "name": "Pranie s kapsulou"
+      },
+      "nocny_cyklus": {
+        "name": "Nočný cyklus"
+      },
+      "zastavenie_s_vodou": {
+        "name": "Zastaviť s vodou v bubne"
+      },
+      "proti_pokrceniu": {
+        "name": "Proti pokrčeniu (bez pary)"
+      },
+      "proti_pokrceniu_para": {
+        "name": "Proti pokrčeniu (s parou)"
+      },
+      "detska_poistka": {
+        "name": "Detská poistka"
       }
     }
   }

@@ -60,7 +60,14 @@ class GeneratedNumber(GeneratedEntity, NumberEntity):
         self._attr_native_min_value = spec.minimum
         self._attr_native_max_value = spec.maximum
         self._attr_native_step = spec.step
-        if spec.unit == "°C":
+        self._scale = 1
+        if spec.kind == "seconds":  # whole hours are easier to set than seconds
+            self._scale = 3600
+            self._attr_native_min_value = spec.minimum / 3600
+            self._attr_native_max_value = spec.maximum / 3600
+            self._attr_native_step = spec.step / 3600
+            self._attr_native_unit_of_measurement = UnitOfTime.HOURS
+        elif spec.unit == "°C":
             self._attr_device_class = NumberDeviceClass.TEMPERATURE
             self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         elif spec.unit == "s":
@@ -71,9 +78,12 @@ class GeneratedNumber(GeneratedEntity, NumberEntity):
     @property
     def native_value(self) -> float | None:
         v = self.washer.get(self.spec.path)
-        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or (self._scale != 1 and v < 0):
+            return None
+        return float(v) / self._scale
 
     async def async_set_native_value(self, value: float) -> None:
+        value *= self._scale
         payload_value = int(value) if float(self.spec.step or 1).is_integer() else value
         await self.coordinator.async_send(
             self._appliance_id, generic.command(self.washer, self.spec.path, payload_value)
