@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 import logging
+from time import monotonic
 from typing import Any
 
 from electrolux_group_developer_sdk.auth.token_manager import TokenManager
@@ -16,8 +19,9 @@ from electrolux_group_developer_sdk.client.dto.appliance_details import Applianc
 from electrolux_group_developer_sdk.client.dto.appliance_state import ApplianceState
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -32,8 +36,24 @@ from .const import (
     ACTIVE_SCAN_INTERVAL,
     CARE_TYPES,
 )
+from .rules import PROGRAM, triggered
 
 _LOGGER = logging.getLogger(__name__)
+
+# REST lags behind the live stream: for a while after a change it still returns the previous
+# programme and options. Values younger than this win over a REST answer.
+FRESH_SECONDS = 30
+# Re-read the state after a command: soon, and once more when nothing is held back any more.
+REFRESH_AFTER_COMMAND = (12, FRESH_SECONDS + 5)
+
+
+def _leaves(node: dict[str, Any], prefix: str = "") -> Iterator[tuple[str, Any]]:
+    """('a/b', value) pairs of a nested command."""
+    for key, value in node.items():
+        if isinstance(value, dict):
+            yield from _leaves(value, f"{prefix}{key}/")
+        else:
+            yield f"{prefix}{key}", value
 
 
 @dataclass
@@ -46,6 +66,81 @@ class Washer:
     # Longest timeToEnd seen in the current cycle, used for the progress %.
     cycle_total: int = 0
     extra: dict[str, Any] = field(default_factory=dict)
+    # Property path -> (time, value) of recent live updates and commands, oldest first.
+    fresh: dict[str, tuple[float, Any]] = field(default_factory=dict)
+
+    def _set(self, path: str, value: Any) -> None:
+        self.state = apply_sse_update(self.state, {"property": path, "value": value})
+
+    def remember(self, path: str, value: Any) -> None:
+        """Keep a value that is newer than what REST may still return."""
+        self.fresh.pop(path, None)
+        self.fresh[path] = (monotonic(), value)
+
+    def set_polled(self, state: ApplianceState) -> None:
+        """Take over a REST state without losing newer values."""
+        limit = monotonic() - FRESH_SECONDS
+        self.fresh = {p: v for p, v in self.fresh.items() if v[0] > limit}
+        self.state = state
+        for path, (_, value) in self.fresh.items():
+            self._set(path, value)
+
+    def command_sent(self, command: dict[str, Any]) -> None:
+        """Show an accepted command at once; a later poll corrects it if the washer decided otherwise."""
+        changes = dict(_leaves(command))
+        if PROGRAM in changes and len(changes) > 1:
+            del changes[PROGRAM]  # only accompanies the option
+        if PROGRAM in changes and changes[PROGRAM] != self.get(PROGRAM):
+            # A new programme brings its own temperature, spin and options.
+            self.fresh = {p: v for p, v in self.fresh.items() if not p.startswith("userSelections")}
+            rules = self.program_rules(changes[PROGRAM])
+            for key in self.get("userSelections") or {}:
+                path = f"userSelections/{key}"
+                if path == PROGRAM or (cap := self.capability(path)) is None:
+                    continue
+                rule = rules.get(path) or {}
+                if (default := rule.get("default", cap.get("default"))) is not None:
+                    self._set(path, default)
+        for path, value in changes.items():
+            if self.get(path) is None:
+                continue  # write-only, e.g. executeCommand
+            self._set(path, value)
+            self.remember(path, value)
+            # Options that exclude each other, e.g. stain removal and prewash.
+            for action in triggered(self.capability(path), value):
+                for other, change in action.items():
+                    if "default" in change and self.get(other) not in (None, change["default"]):
+                        self._set(other, change["default"])
+                        self.remember(other, change["default"])
+
+    def program_rules(self, program: str | None = None) -> dict[str, Any]:
+        """What the given (default: selected) programme allows, by property path."""
+        values = (self.capability(PROGRAM) or {}).get("values")
+        rules = values.get(program or self.get(PROGRAM)) if isinstance(values, dict) else None
+        return rules if isinstance(rules, dict) else {}
+
+    def supported(self, path: str) -> bool:
+        """False when the selected programme or temperature does not allow this option."""
+        rules = self.program_rules()
+        if rules:
+            rule = rules.get(path)
+            if not isinstance(rule, dict) or rule.get("disabled") or rule.get("access") == "read":
+                return False
+        temperature = "userSelections/analogTemperature"
+        return not any(
+            (action.get(path) or {}).get("access") == "read"
+            for action in triggered(self.capability(temperature), self.get(temperature))
+        )
+
+    def accepts(self, command: str) -> bool:
+        """The appliance takes this executeCommand value in its current state."""
+        known, allowed = False, set()
+        for path in ("applianceState", "cyclePhase"):
+            cap = self.capability(path)
+            known = known or any("executeCommand" in (t.get("action") or {}) for t in (cap or {}).get("triggers") or [])
+            for action in triggered(cap, self.get(path)):
+                allowed |= set((action.get("executeCommand") or {}).get("values") or {})
+        return command in allowed or not known
 
     @property
     def reported(self) -> dict[str, Any]:
@@ -157,6 +252,8 @@ class AegPrackaCoordinator(DataUpdateCoordinator[dict[str, Washer]]):
             self._token_manager, external_user_agent="HomeAssistant-aeg_pracka"
         )
         self.washers: dict[str, Washer] = {}
+        self._send_lock = asyncio.Lock()
+        self._refresh_timers: list[CALLBACK_TYPE] = []
 
     @callback
     def _on_token_update(self, access_token: str, refresh_token: str, api_key: str) -> None:
@@ -184,7 +281,8 @@ class AegPrackaCoordinator(DataUpdateCoordinator[dict[str, Washer]]):
         except Exception as err:  # SDK wraps everything in its own exceptions
             if getattr(err, "status", None) in (401, 403):
                 raise ConfigEntryAuthFailed("Electrolux rejected the credentials") from err
-            raise UpdateFailed(f"Cannot list appliances: {err}") from err
+            # "Not ready" makes Home Assistant retry, e.g. when DNS is not up yet after a restart.
+            raise ConfigEntryNotReady(f"Cannot list appliances: {err}") from err
 
         for appliance in appliances:
             try:
@@ -200,7 +298,7 @@ class AegPrackaCoordinator(DataUpdateCoordinator[dict[str, Washer]]):
     async def _async_update_data(self) -> dict[str, Washer]:
         for appliance_id, washer in self.washers.items():
             try:
-                washer.state = await self.client.get_appliance_state(appliance_id)
+                washer.set_polled(await self.client.get_appliance_state(appliance_id))
             except Exception as err:
                 if getattr(err, "status", None) in (401, 403):
                     raise ConfigEntryAuthFailed("Electrolux rejected the credentials") from err
@@ -235,6 +333,9 @@ class AegPrackaCoordinator(DataUpdateCoordinator[dict[str, Washer]]):
                 return
             before = washer.state_key
             washer.state = apply_sse_update(washer.state, event)
+            if event.get("property") is not None and event.get("value") is not None:
+                washer.remember(event["property"], event["value"])
+                _LOGGER.debug("Live update: %s = %s", event["property"], event["value"])
             washer.track_cycle()
             # Don't use async_set_updated_data: it postpones the REST poll on every
             # SSE tick, and the stream does not always carry phase / time to end.
@@ -254,12 +355,36 @@ class AegPrackaCoordinator(DataUpdateCoordinator[dict[str, Washer]]):
         remote = str(washer.get("remoteControl", "")).upper()
         if remote and "ENABLED" not in remote:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="remote_disabled")
-        try:
-            await self.client.send_command(appliance_id, command)
-        except Exception as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
-        await self.async_request_refresh()
+        async with self._send_lock:
+            selections = command.get("userSelections")
+            if isinstance(selections, dict) and len(selections) > 1 and "programUID" in selections:
+                # The programme may have changed while this command was waiting.
+                selections["programUID"] = washer.get(PROGRAM) or selections["programUID"]
+            _LOGGER.debug("Command: %s", command)
+            try:
+                await self.client.send_command(appliance_id, command)
+            except Exception as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="command_failed",
+                    translation_placeholders={"error": str(err)},
+                ) from err
+            washer.command_sent(command)
+            self.async_update_listeners()
+        self._schedule_refresh()
+
+    @callback
+    def _schedule_refresh(self) -> None:
+        """Poll after a command; an immediate poll would only return the old state."""
+        self.cancel_refresh()
+
+        async def _refresh(_now: Any) -> None:
+            await self.async_request_refresh()
+
+        self._refresh_timers = [async_call_later(self.hass, delay, _refresh) for delay in REFRESH_AFTER_COMMAND]
+
+    @callback
+    def cancel_refresh(self) -> None:
+        """Drop planned polls."""
+        while self._refresh_timers:
+            self._refresh_timers.pop()()

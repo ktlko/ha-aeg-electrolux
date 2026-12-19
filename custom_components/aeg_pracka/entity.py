@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -57,3 +59,10 @@ class GeneratedEntity(AegPrackaEntity):
         self._attr_name = spec.name
         # Keep laundry/dish care devices tidy: their extra settings start disabled.
         self._attr_entity_registry_enabled_default = not coordinator.washers[appliance_id].is_care
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Tell whether the selected programme allows this option."""
+        if not self.spec.path.startswith("userSelections/") or self.spec.platform not in ("switch", "select"):
+            return None
+        return {"supported": self.washer.supported(self.spec.path)}

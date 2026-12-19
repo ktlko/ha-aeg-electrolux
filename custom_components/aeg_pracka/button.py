@@ -42,6 +42,11 @@ class AegButton(AegPrackaEntity, ButtonEntity):
         self.entity_description = desc
         self._command = command
 
+    @property
+    def available(self) -> bool:
+        """Only offer commands the appliance takes now (e.g. stop only while paused)."""
+        return super().available and self.washer.accepts(self._command)
+
     async def async_press(self) -> None:
         await self.coordinator.async_send(self._appliance_id, {"executeCommand": self._command})
 

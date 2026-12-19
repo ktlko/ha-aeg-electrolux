@@ -108,9 +108,11 @@ class GeneratedSelect(GeneratedEntity, SelectEntity):
 
     @property
     def options(self) -> list[str]:
+        allowed = (self.washer.program_rules().get(self.spec.path) or {}).get("values")
+        names = [name for name, raw in self._map.items() if not allowed or raw in allowed]
         # The appliance may report a value it does not offer (e.g. TIME_MANAGER_LEV_4).
         current = self.current_option
-        return [*self._map, current] if current and current not in self._map else list(self._map)
+        return [*names, current] if current and current not in names else names
 
     @property
     def current_option(self) -> str | None:

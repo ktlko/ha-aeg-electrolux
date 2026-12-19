@@ -234,12 +234,15 @@ class AegPrackaCard extends HTMLElement {
       buttons.push(["pokracovat", "mdi:play", t.resume]);
       buttons.push(["stop", "mdi:stop", t.stop, t.q_cancel]);
     } else if (state === "delayed_start") {
+      buttons.push(["pauza", "mdi:pause", t.pause]);
       buttons.push(["stop", "mdi:stop", t.cancel, t.q_delay]);
-    } else if (state === "ready_to_start" || state === "idle") {
+    } else if (state === "ready_to_start") {
       buttons.push(["start", "mdi:play", t.start, t.q_start.replace("{p}", program || "")]);
-    } else if (state === "off") {
+    } else if (state === "off" || state === "idle") {
       buttons.push(["zapnut", "mdi:power", t.on]);
     }
+    // The appliance takes each command only in some states (e.g. stop only while paused).
+    const usable = buttons.filter(([key]) => this._st(`button.${key}`)?.state !== "unavailable");
 
     const subtitle = done
       ? t.done
@@ -327,7 +330,7 @@ class AegPrackaCard extends HTMLElement {
         ${chips.length ? `<div class="chips">${chips
           .map(([i, l, v]) => `<div class="chip"><div class="l"><ha-icon icon="${i}"></ha-icon>${l}</div><div class="v">${v}</div></div>`)
           .join("")}</div>` : ""}
-        ${buttons.length ? `<div class="actions">${buttons
+        ${usable.length ? `<div class="actions">${usable
           .map(([k, i, l, q]) => `<button data-k="${k}" data-q="${q || ""}" class="${k === "stop" ? "stop" : ""}"><ha-icon icon="${i}"></ha-icon>${l}</button>`)
           .join("")}</div>` : ""}
       </ha-card>`;
